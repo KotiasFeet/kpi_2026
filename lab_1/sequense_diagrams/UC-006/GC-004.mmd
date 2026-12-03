@@ -34,7 +34,7 @@ sequenceDiagram
             deactivate Payment
         end
     else payment callback has succeeded
-        API ->> API: validateRefundPolicy(purchaseDate, playTime)
+        API ->> API: validateRefundPolicy(purchaseDate, playTime)	
     end
 
     API ->> Payment: initiateRefund(transactionId, amount)
