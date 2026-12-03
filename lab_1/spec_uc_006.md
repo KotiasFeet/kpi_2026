@@ -41,4 +41,22 @@
 
 Not additianal paralel proccesing, exept for fork/join, so as not to contradict the sequential messages in sequence diagrams GC-004–GC-006.
 
+## Границі й outcome
 
+- Valid request: `purchase age <= 31 days` and `playTime < 120 minutes`.
+- Time rejection: `purchase age > 31 days`, regardless of playtime.
+- Playtime rejection: `playTime > 120 minutes` for a purchase younger than 31 days.
+- Auth rejection: invalid/unavailable Auth Service.
+- Payment timeout/reconciliation: external payment does not returns success within retry policy.
+- All outcomes have evident terminal event for Pika-8 Hub and Player.
+
+## Traceability до UC, REQ і Sequence
+
+| Artefact | Coordinated part of the proccess |
+| --- | --- |
+| REQ-006 / GS-004 | `<=31` days, `<120` mins -> revoke access & initiate refund |
+| REQ-007 / GS-005 | `>31` days -> `403 Time limit exceeded` |
+| REQ-008 / GS-006 | `>=120` mins -> `403 Playtime limit exceeded` |
+| GC-004 | validate user, read library, poll PENDING, initiate refund, revoke access, update status, success |
+| GC-005 | time-limit rejection after auth and library lookup |
+| GC-006 | playtime-limit rejection after auth and library lookup |
