@@ -6,20 +6,20 @@ config:
 flowchart TD
     Start([START]) --> R0
 
-    subgraph Player_Role[Player]
+    %% subgraph Player_Role[Player]
         R0[Open owned game / select Refund]
         PTimeout[showError: request could not be submitted]
         PResult[showSuccess or showError]
-    end
+    %% end
 
-    subgraph Hub_Role[Pika-8 Hub]
+    %% subgraph Hub_Role[Pika-8 Hub]
         HAccept[/Accept event: requestRefund gameId/]
         HSubmit[Send submitRefundRequest userId, gameId, token]
         HResult[/Accept final response or timeout/]
         PTimeout
-    end
+    %% end
 
-    subgraph Refund_Role[Refund API]
+    %% subgraph Refund_Role[Refund API]
         ASend[Send validateUser token]
         AuthResult[/Accept userValidated or auth failure/]
         AuthBad{Authentication valid?}
@@ -44,22 +44,22 @@ flowchart TD
         PlayError[403: Playtime limit exceeded]
         AuthError[403: Authentication failed]
         Success[200 OK: REFUNDED]
-    end
+    %% end
 
-    subgraph Auth_Role[Auth Service]
+    %% subgraph Auth_Role[Auth Service]
         AuthAccept[/Accept validateUser; send userValidated/]
-    end
+    %% end
 
-    subgraph Library_Role[LibraryService]
+    %% subgraph Library_Role[LibraryService]
         LAccept[/Accept get request; send transaction data/]
         RevokeAckLib[/Send accessRevoked/]
         StatusAckLib[/Send statusUpdated/]
-    end
+    %% end
 
-    subgraph Payment_Role[PaymentProcessing]
+    %% subgraph Payment_Role[PaymentProcessing]
         InitAccept[/Accept initiateRefund; send accepted status/]
         PollAccept[/Accept check status; send PENDING or SUCCESS/]
-    end
+    %% end
 
     R0 --> HAccept
     HAccept --> HSubmit
