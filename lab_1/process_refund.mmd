@@ -1,0 +1,117 @@
+---
+config:
+  theme: redux-dark-color
+  look: neo
+---
+flowchart TD
+    Start([START]) --> R0
+
+    subgraph Player_Role[Player]
+        R0[Open owned game / select Refund]
+        PTimeout[showError: request could not be submitted]
+        PResult[showSuccess or showError]
+    end
+
+    subgraph Hub_Role[Pika-8 Hub]
+        HAccept[/Accept event: requestRefund gameId/]
+        HSubmit[Send submitRefundRequest userId, gameId, token]
+        HResult[/Accept final response or timeout/]
+        PTimeout
+    end
+
+    subgraph Refund_Role[Refund API]
+        ASend[Send validateUser token]
+        AuthResult[/Accept userValidated or auth failure/]
+        AuthBad{Authentication valid?}
+        LSend[Send getTransactionAndLibrary]
+        LData[/Accept transactionId, purchaseDate, playTime, amount/]
+        TimeCheck{ageDays > 31?}
+        PlayCheck{playTime >= 120?}
+        PollInit[initiateRefund transactionId, amount]
+        PollResponse[/Accept refund status/]
+        PollCheck{Status PENDING and pollCount < 3?}
+        PollSend[Send checkRefundStatus transactionId]
+        InitCheck{Accepted SUCCESS?}
+        Fork[/FORK: independent Library operations/]
+        Revoke[Send revokeGameAccess]
+        Status[Send updateTransactionStatus REFUNDED]
+        RevokeAck[/Accept accessRevoked/]
+        StatusAck[/Accept statusUpdated/]
+        Join[/JOIN: both acknowledgements received/]
+        RetryCheck{Attempt < 4 and refund not initiated?}
+        Timeout[403: Payment timeout]
+        TimeError[403: Time limit exceeded]
+        PlayError[403: Playtime limit exceeded]
+        AuthError[403: Authentication failed]
+        Success[200 OK: REFUNDED]
+    end
+
+    subgraph Auth_Role[Auth Service]
+        AuthAccept[/Accept validateUser; send userValidated/]
+    end
+
+    subgraph Library_Role[LibraryService]
+        LAccept[/Accept get request; send transaction data/]
+        RevokeAckLib[/Send accessRevoked/]
+        StatusAckLib[/Send statusUpdated/]
+    end
+
+    subgraph Payment_Role[PaymentProcessing]
+        InitAccept[/Accept initiateRefund; send accepted status/]
+        PollAccept[/Accept check status; send PENDING or SUCCESS/]
+    end
+
+    R0 --> HAccept
+    HAccept --> HSubmit
+    HSubmit --> ASend
+    ASend --> AuthAccept
+    AuthAccept --> AuthResult
+    AuthResult --> AuthBad
+    AuthBad -- No --> AuthError
+    AuthBad -- Yes --> LSend
+
+    LSend --> LAccept
+    LAccept --> LData
+    LData --> TimeCheck
+    TimeCheck -- Yes --> TimeError
+    TimeCheck -- No --> PlayCheck
+    PlayCheck -- Yes --> PlayError
+    PlayCheck -- No --> PollInit
+
+    PollInit --> InitAccept
+    InitAccept --> PollResponse
+    PollResponse --> InitCheck
+    InitCheck -- PENDING and pollCount < 3 --> PollSend
+    PollSend --> PollAccept
+    PollAccept --> PollCheck
+    PollCheck -- Yes --> PollSend
+    PollCheck -- No --> Timeout
+    InitCheck -- SUCCESS --> Fork
+    InitCheck -- FAILURE --> RetryCheck
+    RetryCheck -- Yes --> PollInit
+    RetryCheck -- No --> Timeout
+
+    Fork --> Revoke
+    Fork --> Status
+    Revoke --> RevokeAckLib
+    RevokeAckLib --> RevokeAck
+    Status --> StatusAckLib
+    StatusAckLib --> StatusAck
+    RevokeAck --> Join
+    StatusAck --> Join
+    Join --> Success
+
+    AuthError --> HResult
+    TimeError --> HResult
+    PlayError --> HResult
+    Timeout --> HResult
+    Success --> HResult
+    HSubmit -. network timeout, no response .-> PTimeout
+    HResult --> PResult
+    PTimeout --> PResult
+    PResult --> End([END])
+
+    style Start fill:#1f6d3a,stroke:#75d08d,color:#fff
+    style End fill:#7a1f1f,stroke:#d87575,color:#fff
+    style Fork fill:#2d5875,stroke:#75b9d8,color:#fff
+    style Join fill:#2d5875,stroke:#75b9d8,color:#fff
