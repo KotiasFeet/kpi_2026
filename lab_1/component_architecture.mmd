@@ -1,0 +1,78 @@
+---
+config:
+  theme: redux-dark-color
+  look: neo
+---
+flowchart LR
+    player["Player / Developer"]
+
+    subgraph HUB["Pika-8 Hub"]
+        direction LR
+
+        hub["Pika-8 Hub\nPresentation / UI"]
+        api["API Gateway / Backend\nRouting + Auth enforcement"]
+
+        game["Game Service"]
+        library["Library Service"]
+        review["Review Service"]
+        refund["Refund API"]
+
+        dao["Data Access"]
+        db[("Pika-8 Database")]
+
+        iHub(("I_HubApp"))
+        iApp(("I_ApplicationAPI"))
+        iGame(("I_GameCatalog"))
+        iLibrary(("I_LibraryManagement"))
+        iReview(("I_ReviewManagement"))
+        iRefund(("I_Refund"))
+        iData(("I_DataPersistence"))
+        iDb(("I_Database"))
+    end
+
+    subgraph EXTERNAL["External systems — outside trust boundary"]
+        direction TB
+        auth["Auth Service\nOAuth / Identity"]
+        payment["PaymentProcessing"]
+        iAuth(("I_AuthValidation"))
+        iPayment(("I_PaymentOperations"))
+
+        notification["SMS / Email Provider"]
+        externalApi["External API"]
+    end
+
+    player -->|requires| iHub
+    iHub --> hub
+
+    hub -->|requires| iApp
+    iApp --> api
+
+    api -->|requires| iGame
+    iGame --> game
+    api -->|requires| iLibrary
+    iLibrary --> library
+    api -->|requires| iReview
+    iReview --> review
+    api -->|requires| iRefund
+    iRefund --> refund
+
+    api -->|requires| iAuth
+    iAuth --> auth
+    refund -->|requires| iAuth
+
+    api -->|purchase operations| iPayment
+    iPayment --> payment
+    refund -->|requires| iPayment
+
+    refund -->|requires| iLibrary
+
+    game -->|requires| iData
+    library -->|requires| iData
+    review -->|requires| iData
+    iData --> dao
+
+    dao -->|requires| iDb
+    iDb --> db
+
+    api -. future seam .-> iExternalApi
+    iExternalApi -. optional .-> externalApi
