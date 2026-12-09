@@ -34,7 +34,7 @@ Describe the data structure to save *user* and *developer* profiles, *games*, *r
 
 ## **System Components**
 
-- **Pika-8 Hub** is the browser UI for players and developers.
+- **Pika-8 Web** is the browser UI for players and developers. Pika-8 Hub is the system boundary containing Pika-8 Web and all backend components.
 - **API Gateway / Backend** receives requests and routes them to the application services.
 - **Game Service** handles game publication and catalog operations (`Game`, `Developer`).
 - **Library Service** handles ownership and transaction state (`LibraryRecord`, `Transaction`).
@@ -45,7 +45,7 @@ Describe the data structure to save *user* and *developer* profiles, *games*, *r
 
 ## **Interfaces**
 
-- `I_HubApp`, `I_ApplicationAPI`, `I_GameCatalog`, `I_LibraryManagement`, `I_ReviewManagement`, `I_Refund`, `I_DataPersistence`, and `I_Database` are internal contracts.
+- `I_WebApp`, `I_ApplicationAPI`, `I_GameCatalog`, `I_LibraryManagement`, `I_ReviewManagement`, `I_Refund`, `I_DataPersistence`, and `I_Database` are internal contracts.
 - `I_AuthValidation` is provided by Auth Service and is required for protected actions.
 - `I_PaymentOperations` is provided by PaymentProcessing for purchases and refunds.
 - `I_Notification` and `I_ExternalAPI` are future optional contracts only.

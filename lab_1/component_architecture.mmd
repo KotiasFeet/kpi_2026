@@ -6,10 +6,10 @@ config:
 flowchart LR
     player["Player / Developer"]
 
-    subgraph HUB["Pika-8 Hub"]
+    subgraph HUB["Pika-8 Hub — system boundary"]
         direction LR
 
-        hub["Pika-8 Hub\nPresentation / UI"]
+        web["Pika-8 Web\nPresentation / UI"]
         api["API Gateway / Backend\nRouting + Auth enforcement"]
 
         game["Game Service"]
@@ -20,7 +20,7 @@ flowchart LR
         dao["Data Access"]
         db[("Pika-8 Database")]
 
-        iHub(("I_HubApp"))
+        iWeb(("I_WebApp"))
         iApp(("I_ApplicationAPI"))
         iGame(("I_GameCatalog"))
         iLibrary(("I_LibraryManagement"))
@@ -43,10 +43,10 @@ flowchart LR
         iExternalApi(("I_ExternalAPI"))
     end
 
-    player -->|requires| iHub
-    iHub --> hub
+    player -->|requires| iWeb
+    iWeb --> web
 
-    hub -->|requires| iApp
+    web -->|requires| iApp
     iApp --> api
 
     api -->|requires| iGame

@@ -4,7 +4,7 @@
 
 | Component | Responsibility |
 | --- | --- |
-| Pika-8 Hub | Login, catalog, purchase, publishing, review, library, and refund UI. |
+| Pika-8 Web | Login, catalog, purchase, publishing, review, library, and refund UI. |
 | API Gateway / Backend | Route requests and enforce authentication. |
 | Game Service | Create and query `Game` and `Developer` records. |
 | Library Service | Query and update `LibraryRecord` and `Transaction`. |
@@ -17,8 +17,8 @@
 
 | Interface | Provided by | Used by |
 | --- | --- | --- |
-| `I_HubApp` | Pika-8 Hub | Player / Developer |
-| `I_ApplicationAPI` | API Gateway / Backend | Pika-8 Hub |
+| `I_WebApp` | Pika-8 Web | Player / Developer |
+| `I_ApplicationAPI` | API Gateway / Backend | Pika-8 Web |
 | `I_GameCatalog` | Game Service | API Gateway |
 | `I_LibraryManagement` | Library Service | API Gateway / Refund API |
 | `I_ReviewManagement` | Review Service | API Gateway |
@@ -31,7 +31,7 @@
 
 ## Dependencies
 
-- Pika-8 Hub requires `I_ApplicationAPI`.
+- Pika-8 Web requires `I_ApplicationAPI`.
 - API Gateway requires domain service, refund, and auth interfaces.
 - Refund API requires auth, library, and payment interfaces.
 - Domain services require `I_DataPersistence`.
@@ -43,3 +43,7 @@
 - Protected operations require token validation.
 - Pika-8 Hub must not store passwords, raw card numbers, or CVV values.
 - SMS/Email and a generic External API have no current requirement and are only future seams.
+
+## System boundary
+
+Pika-8 Hub is the enclosing system boundary. Pika-8 Web is the UI component inside that boundary and is the actor-facing application used by Player and Developer.

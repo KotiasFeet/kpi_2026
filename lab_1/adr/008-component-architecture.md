@@ -12,13 +12,11 @@ The system needs a component model that covers UI, application routing, domain l
 
 ## Decision
 
-Use Pika-8 Hub, API Gateway / Backend, Game Service, Library Service, Review Service, Refund API, Data Access, and Pika-8 Database.
-
-Keep Auth Service and PaymentProcessing outside. SMS/Email and an unspecified External API are future optional seams, not implemented dependencies.
+Use Pika-8 Web inside the Pika-8 Hub boundary, together with API Gateway / Backend, Game Service, Library Service, Review Service, Refund API, Data Access, and Pika-8 Database.
 
 Use these interfaces:
 
-- `I_HubApp`, `I_ApplicationAPI`
+- `I_WebApp`, `I_ApplicationAPI`
 - `I_GameCatalog`, `I_LibraryManagement`, `I_ReviewManagement`, `I_Refund`
 - `I_AuthValidation`, `I_PaymentOperations`
 - `I_DataPersistence`, `I_Database`
