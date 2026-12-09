@@ -39,6 +39,8 @@ flowchart LR
 
         notification["SMS / Email Provider"]
         externalApi["External API"]
+        iNotification(("I_Notification"))
+        iExternalApi(("I_ExternalAPI"))
     end
 
     player -->|requires| iHub
@@ -74,5 +76,7 @@ flowchart LR
     dao -->|requires| iDb
     iDb --> db
 
+    api -. future seam .-> iNotification
+    iNotification -. optional .-> notification
     api -. future seam .-> iExternalApi
     iExternalApi -. optional .-> externalApi
