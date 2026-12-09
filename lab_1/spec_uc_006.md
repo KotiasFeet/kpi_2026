@@ -45,7 +45,7 @@ Not additianal paralel proccesing, exept for fork/join, so as not to contradict 
 
 - Valid request: `purchase age <= 31 days` and `playTime < 120 minutes`.
 - Time rejection: `purchase age > 31 days`, regardless of playtime.
-- Playtime rejection: `playTime > 120 minutes` for a purchase younger than 31 days.
+- Playtime rejection: `playTime >= 120 minutes` for a purchase younger than 31 days.
 - Auth rejection: invalid/unavailable Auth Service.
 - Payment timeout/reconciliation: external payment does not returns success within retry policy.
 - All outcomes have evident terminal event for Pika-8 Hub and Player.
