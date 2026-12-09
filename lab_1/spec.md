@@ -34,13 +34,21 @@ Describe the data structure to save *user* and *developer* profiles, *games*, *r
 
 ## **System Components**
 
-- **`Refund API`:** internal application service for the refund implementation. It receives an authenticated refund request, validates the refund policy, initiates the refund in `PaymentProcessing`, revokes Game access, and updates the Transaction status to `REFUNDED`.
+- **Pika-8 Hub** is the browser UI for players and developers.
+- **API Gateway / Backend** receives requests and routes them to the application services.
+- **Game Service** handles game publication and catalog operations (`Game`, `Developer`).
+- **Library Service** handles ownership and transaction state (`LibraryRecord`, `Transaction`).
+- **Review Service** handles reviews and average ratings (`Review`).
+- **Refund API** validates refund requests, coordinates payment, and updates library and transaction state.
+- **Data Access** provides persistence operations for the application services.
+- **Pika-8 Database** stores all Pika-8 Hub entities.
 
-- **`LibraryService`:** internal service that provides transaction and library data. Updates library access and transaction status.
+## **Interfaces**
 
-- **`Auth Service`:** external authentication and authorization service used to validate users.
-
-- **`PaymentProcessing`:** external system that processes payments.
+- `I_HubApp`, `I_ApplicationAPI`, `I_GameCatalog`, `I_LibraryManagement`, `I_ReviewManagement`, `I_Refund`, `I_DataPersistence`, and `I_Database` are internal contracts.
+- `I_AuthValidation` is provided by Auth Service and is required for protected actions.
+- `I_PaymentOperations` is provided by PaymentProcessing for purchases and refunds.
+- `I_Notification` and `I_ExternalAPI` are future optional contracts only.
 
 ## **Main Goals**
 
